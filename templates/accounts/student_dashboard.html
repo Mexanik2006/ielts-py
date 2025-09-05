@@ -1,0 +1,168 @@
+{% extends 'base.html' %}
+
+{% block title %}Student Dashboard - EduBase{% endblock %}
+
+{% block content %}
+<div class="py-6">
+  <div class="px-4 sm:px-0">
+    <h1 class="text-2xl font-bold text-secondary-900">Salom, {{ user.get_full_name|default:user.username }}!</h1>
+    <p class="mt-1 text-sm text-secondary-600">Talaba paneli</p>
+  </div>
+
+  <!-- Statistics Cards -->
+  <div class="mt-8 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
+    <div class="bg-white overflow-hidden shadow rounded-lg card-hover">
+      <div class="px-4 py-5 sm:p-6">
+        <div class="flex items-center">
+          <div class="flex-shrink-0 bg-primary-500 rounded-md p-3">
+            <i class="fas fa-clipboard-list text-white text-xl"></i>
+          </div>
+          <div class="ml-5 w-0 flex-1">
+            <dl>
+              <dt class="text-sm font-medium text-gray-500 truncate">Jami urinishlar</dt>
+              <dd>
+                <div class="text-lg font-semibold text-gray-900">{{ total_attempts }}</div>
+              </dd>
+            </dl>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="bg-white overflow-hidden shadow rounded-lg card-hover">
+      <div class="px-4 py-5 sm:p-6">
+        <div class="flex items-center">
+          <div class="flex-shrink-0 bg-green-500 rounded-md p-3">
+            <i class="fas fa-check-circle text-white text-xl"></i>
+          </div>
+          <div class="ml-5 w-0 flex-1">
+            <dl>
+              <dt class="text-sm font-medium text-gray-500 truncate">Tugallangan</dt>
+              <dd>
+                <div class="text-lg font-semibold text-gray-900">{{ completed_attempts }}</div>
+              </dd>
+            </dl>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="bg-white overflow-hidden shadow rounded-lg card-hover">
+      <div class="px-4 py-5 sm:p-6">
+        <div class="flex items-center">
+          <div class="flex-shrink-0 bg-yellow-500 rounded-md p-3">
+            <i class="fas fa-star text-white text-xl"></i>
+          </div>
+          <div class="ml-5 w-0 flex-1">
+            <dl>
+              <dt class="text-sm font-medium text-gray-500 truncate">O'rtacha ball</dt>
+              <dd>
+                <div class="text-lg font-semibold text-gray-900">{{ avg_score }}</div>
+              </dd>
+            </dl>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="bg-white overflow-hidden shadow rounded-lg card-hover">
+      <div class="px-4 py-5 sm:p-6">
+        <div class="flex items-center">
+          <div class="flex-shrink-0 bg-blue-500 rounded-md p-3">
+            <i class="fas fa-users text-white text-xl"></i>
+          </div>
+          <div class="ml-5 w-0 flex-1">
+            <dl>
+              <dt class="text-sm font-medium text-gray-500 truncate">Guruh</dt>
+              <dd>
+                <div class="text-lg font-semibold text-gray-900">{% if student_group %}{{ student_group.name }}{% else %}-{% endif %}</div>
+              </dd>
+            </dl>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="mt-8 grid grid-cols-1 gap-5 lg:grid-cols-2">
+    <!-- Available Exams -->
+    <div class="bg-white shadow rounded-lg overflow-hidden">
+      <div class="px-4 py-5 sm:px-6 border-b border-gray-200">
+        <h3 class="text-lg leading-6 font-medium text-gray-900">Mavjud testlar</h3>
+        <p class="mt-1 max-w-2xl text-sm text-gray-500">Sizga tayinlangan testlar</p>
+      </div>
+      <div class="px-4 py-5 sm:p-6">
+        {% if available_exams %}
+          <ul class="divide-y divide-gray-200">
+            {% for assignment in available_exams %}
+            <li class="py-4">
+              <div class="flex items-center justify-between">
+                <div class="flex items-center">
+                  <div class="ml-3">
+                    <p class="text-sm font-medium text-gray-900">{{ assignment.exam.title }}</p>
+                    <p class="text-sm text-gray-500">{{ assignment.exam.get_section_type_display }}</p>
+                  </div>
+                </div>
+                <a href="{% url 'exam_detail' assignment.exam.id %}" class="inline-flex items-center px-3 py-1 border border-transparent text-xs font-medium rounded-md shadow-sm text-white bg-primary-600 hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500">
+                  Ko'rish
+                </a>
+              </div>
+            </li>
+            {% endfor %}
+          </ul>
+        {% else %}
+          <div class="text-center py-4">
+            <i class="fas fa-book-open text-4xl text-gray-300 mb-3"></i>
+            <p class="text-gray-500">Hozircha mavjud testlar yo'q.</p>
+          </div>
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- Recent Attempts -->
+    <div class="bg-white shadow rounded-lg overflow-hidden">
+      <div class="px-4 py-5 sm:px-6 border-b border-gray-200">
+        <h3 class="text-lg leading-6 font-medium text-gray-900">So'nggi urinishlar</h3>
+        <p class="mt-1 max-w-2xl text-sm text-gray-500">Sizning so'nggi test urinishlaringiz</p>
+      </div>
+      <div class="px-4 py-5 sm:p-6">
+        {% if student_attempts %}
+          <ul class="divide-y divide-gray-200">
+            {% for attempt in student_attempts %}
+            <li class="py-4">
+              <div class="flex items-center justify-between">
+                <div class="flex-1 min-w-0">
+                  <p class="text-sm font-medium text-gray-900 truncate">{{ attempt.exam.title }}</p>
+                  <p class="text-sm text-gray-500">
+                    {{ attempt.created_at|date:"d.m.Y H:i" }} -
+                    {% if attempt.status == 'completed' %}
+                      <span class="text-green-600">Tugallangan</span>
+                    {% elif attempt.status == 'submitted' %}
+                      <span class="text-yellow-600">Tekshirilmoqda</span>
+                    {% else %}
+                      <span class="text-gray-500">Jarayonda</span>
+                    {% endif %}
+                  </p>
+                </div>
+                <div class="ml-4 flex-shrink-0">
+                  {% if attempt.total_score %}
+                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-primary-100 text-primary-800">
+                      {{ attempt.total_score }}
+                    </span>
+                  {% endif %}
+                </div>
+              </div>
+            </li>
+            {% endfor %}
+          </ul>
+        {% else %}
+          <div class="text-center py-4">
+            <i class="fas fa-history text-4xl text-gray-300 mb-3"></i>
+            <p class="text-gray-500">Hozircha urinishlar yo'q.</p>
+          </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

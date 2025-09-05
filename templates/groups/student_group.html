@@ -1,0 +1,87 @@
+{% extends 'base.html' %}
+
+{% block title %}Mening Guruhim - EduBase{% endblock %}
+
+{% block content %}
+<div class="py-6">
+  <div class="px-4 sm:px-0">
+    <h1 class="text-2xl font-bold text-secondary-900">Mening Guruhim</h1>
+    <p class="mt-1 text-sm text-secondary-600">Sizning guruhingiz va guruh a'zolari</p>
+  </div>
+
+  {% if student_group %}
+  <div class="mt-8 bg-white shadow overflow-hidden sm:rounded-lg card-hover">
+    <div class="px-4 py-5 sm:px-6">
+      <h3 class="text-lg leading-6 font-medium text-gray-900">{{ student_group.group.name }}</h3>
+      <p class="mt-1 max-w-2xl text-sm text-gray-500">Guruh haqida ma'lumot</p>
+    </div>
+    <div class="border-t border-gray-200">
+      <dl>
+        <div class="bg-gray-50 px-4 py-5 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6">
+          <dt class="text-sm font-medium text-gray-500">Mentor</dt>
+          <dd class="mt-1 text-sm text-gray-900 sm:mt-0 sm:col-span-2">{{ student_group.group.mentor.get_full_name|default:student_group.group.mentor.username }}</dd>
+        </div>
+        <div class="bg-white px-4 py-5 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6">
+          <dt class="text-sm font-medium text-gray-500">Tavsif</dt>
+          <dd class="mt-1 text-sm text-gray-900 sm:mt-0 sm:col-span-2">{{ student_group.group.description|default:"Tavsif mavjud emas" }}</dd>
+        </div>
+        <div class="bg-gray-50 px-4 py-5 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6">
+          <dt class="text-sm font-medium text-gray-500">Yaratilgan sana</dt>
+          <dd class="mt-1 text-sm text-gray-900 sm:mt-0 sm:col-span-2">{{ student_group.group.created_at|date:"d.m.Y" }}</dd>
+        </div>
+      </dl>
+    </div>
+  </div>
+
+  <div class="mt-8 bg-white shadow overflow-hidden sm:rounded-lg">
+    <div class="px-4 py-5 sm:px-6 border-b border-gray-200">
+      <h3 class="text-lg leading-6 font-medium text-gray-900">Guruh A'zolari ({{ group_students.count }})</h3>
+      <p class="mt-1 max-w-2xl text-sm text-gray-500">Guruhdagi barcha talabalar</p>
+    </div>
+
+    {% if group_students %}
+    <ul class="divide-y divide-gray-200">
+      {% for student in group_students %}
+      <li class="px-4 py-4 sm:px-6 hover:bg-gray-50 transition-colors duration-150">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center">
+            <div class="flex-shrink-0 h-10 w-10">
+              <div class="h-10 w-10 rounded-full bg-gradient-to-r from-primary-500 to-primary-700 flex items-center justify-center text-white font-semibold">
+                {{ student.student.first_name|first|upper }}{{ student.student.last_name|first|upper }}
+              </div>
+            </div>
+            <div class="ml-4">
+              <div class="text-sm font-medium text-gray-900">
+                {{ student.student.get_full_name|default:student.student.username }}
+                {% if student.student == request.user %}
+                <span class="ml-2 inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-primary-100 text-primary-800">
+                  Siz
+                </span>
+                {% endif %}
+              </div>
+              <div class="text-sm text-gray-500">{{ student.student.email|default:"Email mavjud emas" }}</div>
+            </div>
+          </div>
+          <div class="text-sm text-gray-500">Qo'shilgan: {{ student.joined_at|date:"d.m.Y" }}</div>
+        </div>
+      </li>
+      {% endfor %}
+    </ul>
+    {% else %}
+    <div class="px-4 py-12 text-center">
+      <i class="fas fa-users text-4xl text-gray-300 mb-3"></i>
+      <p class="text-gray-500">Guruhda hozircha boshqa talabalar yo'q.</p>
+    </div>
+    {% endif %}
+  </div>
+  {% else %}
+  <div class="mt-8 bg-white shadow rounded-lg overflow-hidden">
+    <div class="px-4 py-12 text-center">
+      <i class="fas fa-user-friends text-4xl text-gray-300 mb-3"></i>
+      <h3 class="text-lg font-medium text-gray-900">Siz hali hech qanday guruhga qo'shilmagansiz</h3>
+      <p class="mt-1 text-sm text-gray-500">Mentor sizni guruhga qo'shishini kuting yoki admin bilan bog'laning.</p>
+    </div>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}  

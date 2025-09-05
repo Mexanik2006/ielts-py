@@ -1,0 +1,137 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ exam.title }} - Writing{% endblock %}
+
+{% block content %}
+<div class="py-6">
+  <div class="px-4 sm:px-6 lg:px-8">
+    <div class="flex justify-between items-center mb-6">
+      <div>
+        <h1 class="text-2xl font-bold text-gray-900">{{ exam.title }} - Writing</h1>
+        <p class="mt-1 text-sm text-gray-600">Writing bo'limi testi</p>
+      </div>
+      <div id="timer" class="inline-flex items-center px-4 py-2 bg-yellow-100 text-yellow-800 rounded-full text-sm font-medium">
+        <i class="fas fa-clock mr-2"></i> <span id="time-left">{{ exam.time_limit }}:00</span>
+      </div>
+    </div>
+
+    <form id="examForm" method="post" class="space-y-6">
+      {% csrf_token %}
+      {% for task in exam.writing_tasks.all %}
+      <div class="bg-white shadow rounded-lg overflow-hidden">
+        <div class="px-6 py-4 border-b border-gray-200">
+          <h3 class="text-lg font-medium text-gray-900">{{ task.get_task_type_display }}: {{ task.title }}</h3>
+          <p class="mt-1 text-sm text-gray-500">Minimum {{ task.min_words }} so'z | Vaqt: {{ task.time_limit }} daqiqa</p>
+        </div>
+        <div class="p-6">
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <div>
+              <h4 class="text-sm font-medium text-gray-900 mb-3">Task Description:</h4>
+              <div class="prose prose-sm max-w-none text-gray-600 whitespace-pre-line">
+                {{ task.description }}
+              </div>
+
+              {% if task.image %}
+              <div class="mt-4">
+                <img src="{{ task.image.url }}" alt="Task Image" class="rounded-lg shadow-md max-w-full h-auto max-h-64">
+              </div>
+              {% endif %}
+            </div>
+
+            <div>
+              <h4 class="text-sm font-medium text-gray-900 mb-3">Your Answer:</h4>
+              <textarea name="task_{{ task.id }}" class="w-full h-64 px-3 py-2 text-gray-700 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent"
+                        placeholder="Javobingizni shu yerga yozing..."
+                        data-min-words="{{ task.min_words }}"></textarea>
+              <div class="mt-2 flex justify-between items-center text-sm text-gray-500">
+                <span>So'zlar soni: <span id="word-count-{{ task.id }}" class="font-medium">0</span> / {{ task.min_words }} minimum</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+
+      <div class="text-center">
+        <button type="submit" class="inline-flex items-center px-6 py-3 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-primary-600 hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500">
+          <i class="fas fa-paper-plane mr-2"></i> Javoblarni yuborish
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+// Timer functionality
+let timeLeft = {{ exam.time_limit }} * 60; // Convert to seconds
+
+function updateTimer() {
+    const minutes = Math.floor(timeLeft / 60);
+    const seconds = timeLeft % 60;
+    document.getElementById('time-left').textContent =
+        `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+
+    if (timeLeft <= 0) {
+        document.getElementById('examForm').submit();
+    }
+
+    timeLeft--;
+}
+
+// Update timer every second
+setInterval(updateTimer, 1000);
+
+// Word count functionality
+document.querySelectorAll('textarea[name^="task_"]').forEach(textarea => {
+    const taskId = textarea.name.split('_')[1];
+    const wordCountSpan = document.getElementById(`word-count-${taskId}`);
+
+    textarea.addEventListener('input', function () {
+        const words = this.value.trim().split(/\s+/).filter(word => word.length > 0);
+        wordCountSpan.textContent = words.length;
+
+        const minWords = parseInt(this.dataset.minWords);
+        if (words.length >= minWords) {
+            wordCountSpan.className = 'font-medium text-green-600';
+        } else {
+            wordCountSpan.className = 'font-medium text-yellow-600';
+        }
+    });
+});
+
+// Form submission
+document.getElementById('examForm').addEventListener('submit', function (e) {
+    e.preventDefault();
+
+    // Show loading state
+    const submitBtn = this.querySelector('button[type="submit"]');
+    submitBtn.disabled = true;
+    submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i> Yuborilmoqda...';
+
+    const formData = new FormData(this);
+
+    fetch(`/attempts/submit/{{ exam.id }}/`, {
+        method: 'POST',
+        body: formData,
+        headers: {
+            'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value
+        }
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            window.location.href = data.redirect_url;
+        } else {
+            alert('Xatolik yuz berdi: ' + data.error);
+            submitBtn.disabled = false;
+            submitBtn.innerHTML = '<i class="fas fa-paper-plane mr-2"></i> Javoblarni yuborish';
+        }
+    })
+    .catch(error => {
+        alert('Xatolik yuz berdi: ' + error);
+        submitBtn.disabled = false;
+        submitBtn.innerHTML = '<i class="fas fa-paper-plane mr-2"></i> Javoblarni yuborish';
+    });
+});
+</script>
+{% endblock %}

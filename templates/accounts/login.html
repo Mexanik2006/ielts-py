@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Login | EduBase IELTS</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #F3F4F6; /* Tailwind gray-100 */
+    }
+    .login-gradient-text {
+      background-image: linear-gradient(to right, #1F2937, #6B7280); /* gray-800 to gray-500 */
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      color: transparent;
+    }
+    .info-gradient-text {
+      background-image: linear-gradient(to right, #3B82F6, #06B6D4); /* blue-500 to cyan-400 */
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      color: transparent;
+    }
+    .btn-gradient-bg {
+      background-image: linear-gradient(to right, #3B82F6, #06B6D4); /* blue-500 to cyan-400 */
+    }
+    .check-gradient-bg {
+      background-image: linear-gradient(to bottom right, #3B82F6, #06B6D4); /* blue-500 to cyan-400 */
+    }
+    /* Notification */
+    #notification {
+        transition: transform 0.5s ease-in-out;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex items-center justify-center bg-gray-100 font-sans p-4">
+
+  <div class="grid md:grid-cols-2 w-full max-w-5xl rounded-2xl overflow-hidden shadow-2xl bg-white">
+
+    <!-- Form Section -->
+    <div class="p-8 md:p-10 flex items-center justify-center">
+      <div class="w-full max-w-sm">
+        <div class="text-3xl font-bold mb-8 login-gradient-text">
+          EduBase IELTS
+        </div>
+        <h1 class="text-2xl font-semibold mb-2 text-gray-800">Xush kelibsiz</h1>
+        <p class="text-gray-500 mb-6">Hisobingizga kirish uchun ma'lumotlaringizni kiriting</p>
+
+        <form method="post" class="space-y-5" id="loginForm">
+          {% csrf_token %}
+          <div>
+            <label for="username" class="block mb-2 text-sm text-gray-700 font-medium">Username</label>
+            <input id="username" name="username" type="text" required placeholder="Usernameni kiriting..."
+              class="w-full px-4 py-3 rounded-lg border border-gray-300 bg-gray-50 text-gray-800 placeholder-gray-400
+                     focus:border-blue-400 focus:ring-2 focus:ring-blue-200 outline-none transition duration-200">
+          </div>
+          <div>
+            <label for="password" class="block mb-2 text-sm text-gray-700 font-medium">Parol</label>
+            <div class="relative">
+              <input id="password" name="password" type="password" required placeholder="Parolni kiriting..."
+                class="w-full px-4 py-3 pr-12 rounded-lg border border-gray-300 bg-gray-50 text-gray-800 placeholder-gray-400
+                       focus:border-blue-400 focus:ring-2 focus:ring-blue-200 outline-none transition duration-200">
+              <button type="button" id="togglePassword"
+                class="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500 hover:text-gray-700 focus:outline-none transition-colors duration-200">
+                <svg id="eyeOpen" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path>
+                </svg>
+                <svg id="eyeClosed" class="w-5 h-5 hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.878 9.878L3 3m6.878 6.878L21 21"></path>
+                </svg>
+              </button>
+            </div>
+          </div>
+          <button type="submit" id="submitBtn"
+            class="w-full py-3 rounded-lg btn-gradient-bg text-white font-semibold hover:opacity-90 active:scale-[0.98]
+                   transition duration-200 flex items-center justify-center">
+            <span id="btnText">Kirish</span>
+            <svg id="btnLoader" class="animate-spin ml-2 h-5 w-5 text-white hidden" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+              <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+              <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"></path>
+            </svg>
+          </button>
+        </form>
+      </div>
+    </div>
+
+    <!-- Info Section -->
+    <div class="p-8 md:p-10 flex items-center justify-center bg-gradient-to-br from-gray-50 to-gray-100 text-center">
+      <div>
+        <h2 class="text-4xl font-bold mb-4 info-gradient-text">
+          IELTS Success
+        </h2>
+        <p class="text-gray-600 text-lg mb-6 leading-relaxed">
+          Professional IELTS tayyorgarlik platformasi orqali maqsadingizga erishing.
+        </p>
+        <ul class="space-y-3 text-left inline-block text-gray-700">
+          <li class="flex items-center">
+            <span class="w-6 h-6 mr-3 rounded-full flex items-center justify-center text-white text-xs font-bold check-gradient-bg shadow-md">✓</span>
+            Professional o'qituvchilar
+          </li>
+          <li class="flex items-center">
+            <span class="w-6 h-6 mr-3 rounded-full flex items-center justify-center text-white text-xs font-bold check-gradient-bg shadow-md">✓</span>
+            Individual darslar
+          </li>
+          <li class="flex items-center">
+            <span class="w-6 h-6 mr-3 rounded-full flex items-center justify-center text-white text-xs font-bold check-gradient-bg shadow-md">✓</span>
+            Mock testlar
+          </li>
+          <li class="flex items-center">
+            <span class="w-6 h-6 mr-3 rounded-full flex items-center justify-center text-white text-xs font-bold check-gradient-bg shadow-md">✓</span>
+            24/7 qo'llab-quvvatlash
+          </li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- Django Messages -->
+  {% if messages %}
+    <div id="notification"
+         class="fixed top-4 right-4 max-w-xs p-4 rounded-xl shadow-lg text-white transform translate-x-96 z-50
+                {% for message in messages %}{% if message.tags == 'error' %}bg-gradient-to-r from-red-500 to-red-400
+                {% else %}bg-gradient-to-r from-blue-500 to-cyan-400{% endif %}{% endfor %}">
+      {% for message in messages %}
+        <div class="font-bold mb-1">{{ message.tags|title }}</div>
+        <div class="text-sm">{{ message }}</div>
+      {% endfor %}
+    </div>
+  {% endif %}
+
+  <script>
+    // Notification chiqishi
+    const notif = document.getElementById("notification");
+    if (notif){
+      setTimeout(() => notif.classList.remove("translate-x-96"), 100);
+      setTimeout(() => notif.classList.add("translate-x-96"), 4000);
+    }
+
+    // Password ko'rish/yashirish funksiyasi
+    const togglePassword = document.getElementById("togglePassword");
+    const passwordInput = document.getElementById("password");
+    const eyeOpen = document.getElementById("eyeOpen");
+    const eyeClosed = document.getElementById("eyeClosed");
+
+    if (togglePassword && passwordInput && eyeOpen && eyeClosed) {
+        togglePassword.addEventListener("click", function() {
+          const type = passwordInput.getAttribute("type") === "password" ? "text" : "password";
+          passwordInput.setAttribute("type", type);
+
+          // Ikonalarni almashtirish
+          if (type === "text") {
+            eyeOpen.classList.add("hidden");
+            eyeClosed.classList.remove("hidden");
+          } else {
+            eyeOpen.classList.remove("hidden");
+            eyeClosed.classList.add("hidden");
+          }
+        });
+    }
+
+
+    // Loader tugma uchun
+    const form = document.getElementById("loginForm");
+    const btn = document.getElementById("submitBtn");
+    const btnText = document.getElementById("btnText");
+    const btnLoader = document.getElementById("btnLoader");
+
+    if (form && btn && btnText && btnLoader) {
+        form.addEventListener("submit", () => {
+          btn.setAttribute("disabled", "true");
+          btn.classList.add("cursor-not-allowed", "opacity-70");
+          btnText.textContent = "Yuklanmoqda...";
+          btnLoader.classList.remove("hidden");
+        });
+    }
+  </script>
+
+</body>
+</html>

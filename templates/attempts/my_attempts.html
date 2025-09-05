@@ -1,0 +1,102 @@
+{% extends 'base.html' %}
+
+{% block title %}Mening Urinishlarim - EduBase{% endblock %}
+
+{% block content %}
+<div class="py-6">
+  <div class="px-4 sm:px-0">
+    <h1 class="text-2xl font-bold text-secondary-900">Mening Urinishlarim</h1>
+    <p class="mt-1 text-sm text-secondary-600">Barcha test urinishlaringiz tarixi</p>
+  </div>
+
+  {% if attempts %}
+  <div class="mt-8 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+    {% for attempt in attempts %}
+    <div class="bg-white overflow-hidden shadow rounded-lg card-hover">
+      <div class="px-4 py-5 sm:p-6">
+        <div class="flex items-center justify-between mb-4">
+          <h3 class="text-lg font-medium text-gray-900">{{ attempt.exam.title }}</h3>
+          <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium
+            {% if attempt.status == 'completed' %}bg-green-100 text-green-800
+            {% elif attempt.status == 'submitted' %}bg-yellow-100 text-yellow-800
+            {% elif attempt.status == 'in_progress' %}bg-blue-100 text-blue-800
+            {% else %}bg-gray-100 text-gray-800{% endif %}">
+            {% if attempt.status == 'completed' %}Bajarilgan
+            {% elif attempt.status == 'submitted' %}Yuborilgan
+            {% elif attempt.status == 'in_progress' %}Jarayonda
+            {% else %}{{ attempt.status }}{% endif %}
+          </span>
+        </div>
+
+        <div class="space-y-2">
+          <div class="flex items-center text-sm text-gray-500">
+            <i class="fas fa-book-open mr-2"></i>
+            {% if attempt.exam.section_type == 'reading' %}Reading
+            {% elif attempt.exam.section_type == 'listening' %}Listening
+            {% elif attempt.exam.section_type == 'writing' %}Writing
+            {% elif attempt.exam.section_type == 'speaking' %}Speaking
+            {% else %}{{ attempt.exam.section_type|title }}{% endif %}
+          </div>
+
+          {% if attempt.total_score %}
+          <div class="flex items-center text-sm text-gray-500">
+            <i class="fas fa-star mr-2"></i>
+            Ball: <span class="ml-1 font-medium text-gray-900">{{ attempt.total_score }}/9.0</span>
+          </div>
+          {% endif %}
+
+          <div class="flex items-center text-sm text-gray-500">
+            <i class="fas fa-play-circle mr-2"></i>
+            Boshlangan: {{ attempt.created_at|date:"d.m.Y H:i" }}
+          </div>
+
+          {% if attempt.submitted_at %}
+          <div class="flex items-center text-sm text-gray-500">
+            <i class="fas fa-paper-plane mr-2"></i>
+            Yuborilgan: {{ attempt.submitted_at|date:"d.m.Y H:i" }}
+          </div>
+          {% endif %}
+
+          {% if attempt.completed_at %}
+          <div class="flex items-center text-sm text-gray-500">
+            <i class="fas fa-check-circle mr-2"></i>
+            Bajarilgan: {{ attempt.completed_at|date:"d.m.Y H:i" }}
+          </div>
+          {% endif %}
+        </div>
+
+        <div class="mt-4 flex justify-between items-center">
+          {% if attempt.status == 'in_progress' %}
+          <a href="{% url 'take_exam' attempt.exam.id %}" class="inline-flex items-center px-3 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-primary-600 hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500">
+            Davom etish
+          </a>
+          {% elif attempt.status == 'completed' %}
+          <span class="inline-flex items-center px-3 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-green-600">
+            Bajarilgan
+          </span>
+          {% if attempt.total_score %}
+          <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800">
+            ✓ Baholangan
+          </span>
+          {% endif %}
+          {% elif attempt.status == 'submitted' %}
+          <span class="inline-flex items-center px-3 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-yellow-600">
+            Baholash kutilmoqda
+          </span>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="mt-8 bg-white shadow rounded-lg overflow-hidden">
+    <div class="px-4 py-12 text-center">
+      <i class="fas fa-inbox text-4xl text-gray-300 mb-3"></i>
+      <h3 class="text-lg font-medium text-gray-900">Siz hali hech qanday imtihon topshirmagansiz</h3>
+      <p class="mt-1 text-sm text-gray-500">Mavjud imtihonlarni ko'rish uchun <a href="{% url 'exam_list' %}" class="text-primary-600 hover:text-primary-500">Imtihonlar</a> sahifasiga o'ting.</p>
+    </div>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

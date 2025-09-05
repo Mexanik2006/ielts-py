@@ -1,0 +1,514 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ exam.title }} - Reading{% endblock %}
+
+{% block content %}
+<div class="py-6">
+  <div class="px-4 sm:px-6 lg:px-8">
+    <div class="flex justify-between items-center mb-6">
+      <div>
+        <h1 class="text-2xl font-bold text-gray-900">{{ exam.title }} - Reading</h1>
+        <p class="mt-1 text-sm text-gray-600">Reading bo'limi testi</p>
+      </div>
+      <div id="timer"
+        class="inline-flex items-center px-4 py-2 bg-yellow-100 text-yellow-800 rounded-full text-sm font-medium">
+        <i class="fas fa-clock mr-2"></i> <span id="time-left">{{ exam.time_limit }}:00</span>
+      </div>
+    </div>
+
+    <form id="examForm" method="post" class="space-y-6">
+      {% csrf_token %}
+
+      <!-- Pagination Controls -->
+      <div class="flex justify-center mb-6">
+        <nav class="flex space-x-2" aria-label="Passage navigation">
+          {% for passage in exam.reading_passages.all %}
+          <button type="button" data-passage-index="{{ forloop.counter0 }}"
+            class="passage-nav-btn px-4 py-2 text-sm font-medium rounded-md 
+                         {% if forloop.first %}bg-primary-600 text-white{% else %}text-gray-500 hover:text-gray-700 bg-gray-100{% endif %}">
+            Passage {{ forloop.counter }}
+          </button>
+          {% endfor %}
+        </nav>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+        <!-- Passages -->
+        <div class="space-y-6">
+          {% for passage in exam.reading_passages.all %}
+          <div class="passage-content {% if not forloop.first %}hidden{% endif %}" id="passage-{{ forloop.counter0 }}">
+            <h2 class="text-xl font-semibold text-gray-900 mb-2">
+              You should spend about {{ passage.time }} minutes on
+              Questions
+              {% with first_question=passage.questions.first %}
+              {% with last_question=passage.questions.last %}
+              {{ first_question.start_number }}-{{ last_question.end_number }}
+              {% endwith %}
+              {% endwith %},
+              which are based on {{ passage.title }} below.
+            </h2>
+
+            <div class="bg-white shadow rounded-lg overflow-hidden">
+              <div class="px-6 py-4 border-b border-gray-200">
+                <h3 class="text-lg font-medium text-gray-900">{{ passage.title }}</h3>
+                {% if passage.subtitle %}
+                <p class="mt-1 text-sm text-gray-500">{{ passage.subtitle }}</p>
+                {% endif %}
+              </div>
+              <div class="p-6 prose prose-sm max-w-none" style="max-height: 400px; overflow-y: auto;">
+                {{ passage.content|linebreaks }}
+              </div>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+
+        <!-- Questions -->
+        <div class="space-y-6">
+          {% for passage in exam.reading_passages.all %}
+          <div class="question-content {% if not forloop.first %}hidden{% endif %}"
+            id="questions-{{ forloop.counter0 }}">
+            {% for question in passage.questions.all %}
+            <div class="mb-6">
+              <h3 class="text-lg font-semibold text-gray-900 mb-2">
+                Questions {{ question.start_number }}-{{ question.end_number }}
+              </h3>
+
+              {% if question.instruction %}
+              <div class="bg-blue-50 p-4 rounded-lg mb-4">
+                <p class="text-sm text-blue-800">{{ question.instruction }}</p>
+              </div>
+              {% endif %}
+            </div>
+
+            <div class="bg-white shadow rounded-lg overflow-hidden mb-6">
+              <div class="p-6">
+                {% if question.question_type == 'mcq' %}
+                {# Multiple Choice #}
+                {% for subq in question.subquestions.all %}
+                <div class="mb-4">
+                  <span class="font-semibold">Q{{ question.start_number|add:forloop.counter0 }}.</span>
+                  <span class="ml-2">{{ subq.text }}</span>
+
+                  <div class="space-y-2 mt-2">
+                    {% if subq.choice_a %}
+                    <div class="flex items-center">
+                      <input type="radio" name="q_{{ subq.id }}" value="A" id="q{{ subq.id }}_a"
+                        class="h-4 w-4 text-primary-600 focus:ring-primary-500 border-gray-300 rounded">
+                      <label for="q{{ subq.id }}_a" class="ml-3 block text-sm text-gray-700">A) {{ subq.choice_a
+                        }}</label>
+                    </div>
+                    {% endif %}
+
+                    {% if subq.choice_b %}
+                    <div class="flex items-center">
+                      <input type="radio" name="q_{{ subq.id }}" value="B" id="q{{ subq.id }}_b"
+                        class="h-4 w-4 text-primary-600 focus:ring-primary-500 border-gray-300 rounded">
+                      <label for="q{{ subq.id }}_b" class="ml-3 block text-sm text-gray-700">B) {{ subq.choice_b
+                        }}</label>
+                    </div>
+                    {% endif %}
+
+                    {% if subq.choice_c %}
+                    <div class="flex items-center">
+                      <input type="radio" name="q_{{ subq.id }}" value="C" id="q{{ subq.id }}_c"
+                        class="h-4 w-4 text-primary-600 focus:ring-primary-500 border-gray-300 rounded">
+                      <label for="q{{ subq.id }}_c" class="ml-3 block text-sm text-gray-700">C) {{ subq.choice_c
+                        }}</label>
+                    </div>
+                    {% endif %}
+
+                    {% if subq.choice_d %}
+                    <div class="flex items-center">
+                      <input type="radio" name="q_{{ subq.id }}" value="D" id="q{{ subq.id }}_d"
+                        class="h-4 w-4 text-primary-600 focus:ring-primary-500 border-gray-300 rounded">
+                      <label for="q{{ subq.id }}_d" class="ml-3 block text-sm text-gray-700">D) {{ subq.choice_d
+                        }}</label>
+                    </div>
+                    {% endif %}
+
+                    {% if subq.choice_e %}
+                    <div class="flex items-center">
+                      <input type="radio" name="q_{{ subq.id }}" value="E" id="q{{ subq.id }}_e"
+                        class="h-4 w-4 text-primary-600 focus:ring-primary-500 border-gray-300 rounded">
+                      <label for="q{{ subq.id }}_e" class="ml-3 block text-sm text-gray-700">E) {{ subq.choice_e
+                        }}</label>
+                    </div>
+                    {% endif %}
+                  </div>
+                </div>
+                {% endfor %}
+
+                {% elif question.question_type == 'true_false_not_given' %}
+                {# True/False/Not Given #}
+                {% for subq in question.subquestions.all %}
+                <div class="mb-4">
+                  <span class="font-semibold">Q{{ question.start_number|add:forloop.counter0 }}.</span>
+                  <span class="ml-2">{{ subq.text }}</span>
+                  <div class="space-y-2 mt-2">
+                    <label class="mr-4 inline-flex items-center">
+                      <input type="radio" name="q_{{ subq.id }}" value="TRUE" class="mr-2"> TRUE
+                    </label>
+                    <label class="mr-4 inline-flex items-center">
+                      <input type="radio" name="q_{{ subq.id }}" value="FALSE" class="mr-2"> FALSE
+                    </label>
+                    <label class="inline-flex items-center">
+                      <input type="radio" name="q_{{ subq.id }}" value="NOT GIVEN" class="mr-2"> NOT GIVEN
+                    </label>
+                  </div>
+                </div>
+                {% endfor %}
+
+                {% elif question.question_type == 'yes_no_not_given' %}
+                {# Yes/No/Not Given #}
+                {% for subq in question.subquestions.all %}
+                <div class="mb-4">
+                  <span class="font-semibold">Q{{ question.start_number|add:forloop.counter0 }}.</span>
+                  <span class="ml-2">{{ subq.text }}</span>
+                  <div class="space-y-2 mt-2">
+                    <label class="mr-4 inline-flex items-center">
+                      <input type="radio" name="q_{{ subq.id }}" value="YES" class="mr-2"> YES
+                    </label>
+                    <label class="mr-4 inline-flex items-center">
+                      <input type="radio" name="q_{{ subq.id }}" value="NO" class="mr-2"> NO
+                    </label>
+                    <label class="inline-flex items-center">
+                      <input type="radio" name="q_{{ subq.id }}" value="NOT GIVEN" class="mr-2"> NOT GIVEN
+                    </label>
+                  </div>
+                </div>
+                {% endfor %}
+
+
+                {% elif question.question_type == 'fill_blank' or question.question_type == 'sentence_completion' or
+                question.question_type == 'summary_completion' or question.question_type == 'note_completion' or
+                question.question_type == 'table_completion' or question.question_type == 'flow_chart_completion' %}
+                {# Fill in the blank and completion types #}
+                {% for subq in question.subquestions.all %}
+                <div class="mb-4">
+                  <span class="font-semibold">Q{{ question.start_number|add:forloop.counter0 }}.</span>
+                  {% if subq.text %}
+                  <span class="ml-2">{{ subq.text }}</span>
+                  {% endif %}
+                  <input type="text" name="q_{{ subq.id }}" class="ml-2 mt-1 block px-3 py-2 border border-gray-300 rounded-md shadow-sm 
+                                      focus:outline-none focus:ring-primary-500 focus:border-primary-500 sm:text-sm"
+                    placeholder="Javobingizni kiriting">
+                </div>
+                {% endfor %}
+
+                {% elif question.question_type == 'short_answer' %}
+                {# Short Answer with "______" replacement #}
+                {% for subq in question.subquestions.all %}
+                <div class="mb-4">
+                  <span class="font-semibold">Q{{ question.start_number|add:forloop.counter0 }}.</span>
+                  <span class="ml-2">
+                    {% if "______" in subq.text %}
+                    {{ subq.text|safe|cut:"______" }}
+                    <input type="text" name="q_{{ subq.id }}"
+                      class="border-b border-gray-500 px-2 focus:outline-none focus:ring-0 focus:border-blue-500"
+                      placeholder="javob">
+                    {% else %}
+                    {{ subq.text }}
+                    <input type="text" name="q_{{ subq.id }}"
+                      class="ml-2 border-b border-gray-500 px-2 focus:outline-none focus:ring-0 focus:border-blue-500"
+                      placeholder="javob">
+                    {% endif %}
+                  </span>
+                </div>
+                {% endfor %}
+
+                {% elif question.question_type == 'matching_headings' %}
+                {# Matching Headings #}
+                <div class="mb-4">
+                  <p class="font-medium mb-2">Choose the correct heading for each section from the list of headings
+                    below.</p>
+
+                  {% if question.subquestions.first.options_list %}
+                  <div class="bg-gray-100 p-4 rounded-lg mb-4">
+                    <p class="text-sm font-medium mb-2">List of Headings</p>
+                    <ol class="list-decimal pl-5 space-y-1">
+                      {% for option in question.subquestions.first.options_list.splitlines %}
+                      <li class="text-sm">{{ option }}</li>
+                      {% endfor %}
+                    </ol>
+                  </div>
+                  {% endif %}
+
+                  {% for subq in question.subquestions.all %}
+                  <div class="mb-3">
+                    <span class="font-semibold">Q{{ question.start_number|add:forloop.counter0 }}.</span>
+                    <span class="ml-2">{{ subq.text }}</span>
+                    <select name="q_{{ subq.id }}" class="ml-2 border border-gray-300 rounded px-2 py-1">
+                      <option value="">Select heading</option>
+                      {% if question.subquestions.first.options_list %}
+                      {% for option in question.subquestions.first.options_list.splitlines %}
+                      <option value="{{ forloop.counter }}">{{ forloop.counter }}</option>
+                      {% endfor %}
+                      {% else %}
+                      {% for i in question.subquestions.all %}
+                      <option value="{{ forloop.counter }}">{{ forloop.counter }}</option>
+                      {% endfor %}
+                      {% endif %}
+                    </select>
+                  </div>
+                  {% endfor %}
+                </div>
+
+                {% elif question.question_type == 'matching_information' %}
+                {# Matching Information #}
+                <div class="mb-4">
+                  <p class="font-medium mb-2">Which paragraph contains the following information?</p>
+
+                  {% for subq in question.subquestions.all %}
+                  <div class="mb-3">
+                    <span class="font-semibold">Q{{ question.start_number|add:forloop.counter0 }}.</span>
+                    <span class="ml-2">{{ subq.text }}</span>
+                    <select name="q_{{ subq.id }}" class="ml-2 border border-gray-300 rounded px-2 py-1">
+                      <option value="">Select paragraph</option>
+                      <option value="A">A</option>
+                      <option value="B">B</option>
+                      <option value="C">C</option>
+                      <option value="D">D</option>
+                      <option value="E">E</option>
+                      <option value="F">F</option>
+                      <option value="G">G</option>
+                    </select>
+                  </div>
+                  {% endfor %}
+                </div>
+
+                {% elif question.question_type == 'matching_features' %}
+                {# Matching Features #}
+                <div class="mb-4">
+                  <p class="font-medium mb-2">Match each feature with the correct person/thing.</p>
+
+                  {% if question.subquestions.first.options_list %}
+                  <div class="bg-gray-100 p-4 rounded-lg mb-4">
+                    <p class="text-sm font-medium mb-2">Options</p>
+                    <ul class="space-y-1">
+                      {% for option in question.subquestions.first.options_list.splitlines %}
+                      <li>{{ option }}</li>
+                      {% endfor %}
+                    </ul>
+                  </div>
+                  {% endif %}
+
+                  {% for subq in question.subquestions.all %}
+                  <div class="mb-3">
+                    <span class="font-semibold">Q{{ question.start_number|add:forloop.counter0 }}.</span>
+                    <span class="ml-2">{{ subq.text }}</span>
+                    <select name="q_{{ subq.id }}" class="ml-2 border border-gray-300 rounded px-2 py-1">
+                      <option value="">Select option</option>
+                      {% if question.subquestions.first.options_list %}
+                      {% for option in question.subquestions.first.options_list.splitlines %}
+                      <option value="{{ option }}">{{ option }}</option>
+                      {% endfor %}
+                      {% else %}
+                      {% for subq_option in question.subquestions.all %}
+                      {% if subq_option.choice_a %}
+                      <option value="{{ subq_option.choice_a }}">{{ subq_option.choice_a }}</option>
+                      {% endif %}
+                      {% endfor %}
+                      {% endif %}
+                    </select>
+                  </div>
+                  {% endfor %}
+                </div>
+
+                {% elif question.question_type == 'diagram_labeling' %}
+                {# Diagram Labeling #}
+                <div class="mb-4">
+                  <p class="font-medium mb-2">Label the diagram below.</p>
+
+                  {% if question.subquestions.first.options_list %}
+                  <div class="bg-gray-100 p-4 rounded-lg mb-4">
+                    <p class="text-sm font-medium mb-2">Options</p>
+                    <ul class="space-y-1">
+                      {% for option in question.subquestions.first.options_list.splitlines %}
+                      <li>{{ option }}</li>
+                      {% endfor %}
+                    </ul>
+                  </div>
+                  {% endif %}
+
+                  <div class="bg-gray-100 p-4 rounded-lg mb-4 text-center">
+                    <p class="text-sm italic mb-2">[Diagram would appear here]</p>
+                    <p class="text-xs text-gray-600">The actual diagram would be displayed in a real test</p>
+                  </div>
+
+                  {% for subq in question.subquestions.all %}
+                  <div class="mb-3">
+                    <span class="font-semibold">Q{{ question.start_number|add:forloop.counter0 }}.</span>
+                    <span class="ml-2">{{ subq.text }}</span>
+                    {% if question.subquestions.first.options_list %}
+                    <select name="q_{{ subq.id }}" class="ml-2 border border-gray-300 rounded px-2 py-1">
+                      <option value="">Select option</option>
+                      {% for option in question.subquestions.first.options_list.splitlines %}
+                      <option value="{{ option }}">{{ option }}</option>
+                      {% endfor %}
+                    </select>
+                    {% else %}
+                    <input type="text" name="q_{{ subq.id }}" class="ml-2 border border-gray-300 rounded px-2 py-1"
+                      placeholder="Javobingiz">
+                    {% endif %}
+                  </div>
+                  {% endfor %}
+                </div>
+
+                {% endif %}
+              </div>
+            </div>
+            {% endfor %}
+
+            <!-- Navigation buttons for each passage -->
+            <div class="flex justify-between mt-6">
+              {% if not forloop.first %}
+              <button type="button"
+                class="prev-passage-btn inline-flex items-center px-4 py-2 border border-gray-300 shadow-sm text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500">
+                <i class="fas fa-arrow-left mr-2"></i> Oldingi Passage
+              </button>
+              {% else %}
+              <div></div> <!-- Empty div for spacing -->
+              {% endif %}
+
+              {% if not forloop.last %}
+              <button type="button"
+                class="next-passage-btn inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-primary-600 hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500">
+                Keyingi Passage <i class="fas fa-arrow-right ml-2"></i>
+              </button>
+              {% else %}
+              <!-- Submit button will be shown only on the last passage -->
+              <button type="submit" id="submitBtn"
+                class="hidden inline-flex items-center px-6 py-3 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-green-600 hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500">
+                <i class="fas fa-paper-plane mr-2"></i> Javoblarni yuborish
+              </button>
+              {% endif %}
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+  // Timer functionality
+  let timeLeft = {{ exam.time_limit }} * 60; // Convert to seconds
+
+  function updateTimer() {
+    const minutes = Math.floor(timeLeft / 60);
+    const seconds = timeLeft % 60;
+    document.getElementById('time-left').textContent =
+      `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+
+    if (timeLeft <= 0) {
+      document.getElementById('examForm').submit();
+    }
+
+    timeLeft--;
+  }
+
+  // Update timer every second
+  setInterval(updateTimer, 1000);
+
+  // Passage navigation functionality
+  document.addEventListener('DOMContentLoaded', function () {
+    const passageContents = document.querySelectorAll('.passage-content');
+    const questionContents = document.querySelectorAll('.question-content');
+    const navButtons = document.querySelectorAll('.passage-nav-btn');
+    const nextButtons = document.querySelectorAll('.next-passage-btn');
+    const prevButtons = document.querySelectorAll('.prev-passage-btn');
+    const submitBtn = document.getElementById('submitBtn');
+    let currentPassageIndex = 0;
+    const totalPassages = passageContents.length;
+
+    // Function to show a specific passage
+    function showPassage(index) {
+      // Hide all passages and questions
+      passageContents.forEach(content => content.classList.add('hidden'));
+      questionContents.forEach(content => content.classList.add('hidden'));
+
+      // Show the selected passage and questions
+      document.getElementById(`passage-${index}`).classList.remove('hidden');
+      document.getElementById(`questions-${index}`).classList.remove('hidden');
+
+      // Update navigation buttons
+      navButtons.forEach((btn, i) => {
+        if (i === index) {
+          btn.classList.add('bg-primary-600', 'text-white');
+          btn.classList.remove('text-gray-500', 'hover:text-gray-700', 'bg-gray-100');
+        } else {
+          btn.classList.remove('bg-primary-600', 'text-white');
+          btn.classList.add('text-gray-500', 'hover:text-gray-700', 'bg-gray-100');
+        }
+      });
+
+      // Show submit button only on the last passage
+      if (index === totalPassages - 1) {
+        submitBtn.classList.remove('hidden');
+      } else {
+        submitBtn.classList.add('hidden');
+      }
+
+      currentPassageIndex = index;
+    }
+
+    // Add event listeners to navigation buttons
+    navButtons.forEach((button, index) => {
+      button.addEventListener('click', () => showPassage(index));
+    });
+
+    // Add event listeners to next buttons
+    nextButtons.forEach(button => {
+      button.addEventListener('click', () => showPassage(currentPassageIndex + 1));
+    });
+
+    // Add event listeners to previous buttons
+    prevButtons.forEach(button => {
+      button.addEventListener('click', () => showPassage(currentPassageIndex - 1));
+    });
+
+    // Form submission
+    document.getElementById('examForm').addEventListener('submit', function (e) {
+      e.preventDefault();
+
+      // Show loading state
+      const submitBtn = this.querySelector('button[type="submit"]');
+      submitBtn.disabled = true;
+      submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i> Yuborilmoqda...';
+
+      const formData = new FormData(this);
+
+      fetch(`/attempts/submit/{{ exam.id }}/`, {
+        method: 'POST',
+        body: formData,
+        headers: {
+          'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value
+        }
+      })
+        .then(response => response.json())
+        .then(data => {
+          if (data.success) {
+            window.location.href = data.redirect_url;
+          } else {
+            alert('Xatolik yuz berdi: ' + data.error);
+            submitBtn.disabled = false;
+            submitBtn.innerHTML = '<i class="fas fa-paper-plane mr-2"></i> Javoblarni yuborish';
+          }
+        })
+        .catch(error => {
+          alert('Xatolik yuz berdi: ' + error);
+          submitBtn.disabled = false;
+          submitBtn.innerHTML = '<i class="fas fa-paper-plane mr-2"></i> Javoblarni yuborish';
+        });
+    });
+  });
+</script>
+
+<style>
+  .passage-nav-btn {
+    transition: all 0.3s ease;
+  }
+</style>
+{% endblock %}

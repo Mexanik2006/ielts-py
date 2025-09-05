@@ -1,0 +1,144 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ exam.title }} - EduBase{% endblock %}
+
+{% block content %}
+<div class="py-6">
+  <div class="px-4 sm:px-0">
+    <nav class="flex mb-6" aria-label="Breadcrumb">
+      <ol class="flex items-center space-x-4">
+        <li>
+          <div>
+            <a href="{% url 'exam_list' %}" class="text-gray-400 hover:text-gray-500">
+              <i class="fas fa-book-open mr-2"></i>Testlar
+            </a>
+          </div>
+        </li>
+        <li>
+          <div class="flex items-center">
+            <i class="fas fa-chevron-right text-gray-400 mx-2"></i>
+            <span class="text-gray-500">{{ exam.title }}</span>
+          </div>
+        </li>
+      </ol>
+    </nav>
+
+    <div class="grid grid-cols-1 gap-6 lg:grid-cols-3">
+      <div class="lg:col-span-2">
+        <div class="bg-white shadow rounded-lg overflow-hidden">
+          <div class="px-6 py-5">
+            <div class="flex items-center justify-between">
+              <h1 class="text-2xl font-bold text-gray-900">{{ exam.title }}</h1>
+              <span class="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium
+                {% if exam.section_type == 'reading' %}bg-blue-100 text-blue-800
+                {% elif exam.section_type == 'listening' %}bg-green-100 text-green-800
+                {% elif exam.section_type == 'writing' %}bg-yellow-100 text-yellow-800
+                {% elif exam.section_type == 'speaking' %}bg-purple-100 text-purple-800
+                {% else %}bg-gray-100 text-gray-800{% endif %}">
+                {{ exam.get_section_type_display }}
+              </span>
+            </div>
+
+            {% if exam.description %}
+            <p class="mt-3 text-gray-600">{{ exam.description }}</p>
+            {% endif %}
+
+            <div class="mt-6 grid grid-cols-2 gap-4">
+              <div class="flex items-center">
+                <div class="flex-shrink-0">
+                  <i class="fas fa-clock text-primary-600 text-lg"></i>
+                </div>
+                <div class="ml-3">
+                  <p class="text-sm font-medium text-gray-900">Vaqt</p>
+                  <p class="text-sm text-gray-500">{{ exam.time_limit }} daqiqa</p>
+                </div>
+              </div>
+
+              <div class="flex items-center">
+                <div class="flex-shrink-0">
+                  <i class="fas fa-list text-primary-600 text-lg"></i>
+                </div>
+                <div class="ml-3">
+                  <p class="text-sm font-medium text-gray-900">Bo'lim</p>
+                  <p class="text-sm text-gray-500">{{ exam.get_section_type_display }}</p>
+                </div>
+              </div>
+            </div>
+
+            {% if existing_attempt %}
+            <div class="mt-6 bg-blue-50 border border-blue-200 rounded-lg p-4">
+              <div class="flex">
+                <div class="flex-shrink-0">
+                  <i class="fas fa-info-circle text-blue-400"></i>
+                </div>
+                <div class="ml-3">
+                  <h3 class="text-sm font-medium text-blue-800">Urinish holati</h3>
+                  <div class="mt-2 text-sm text-blue-700">
+                    <p>Siz bu testni {{ existing_attempt.created_at|date:"d.m.Y H:i" }} da topshirgansiz.</p>
+                    {% if existing_attempt.status == 'completed' %}
+                    <p class="mt-1 font-semibold">Ball: {{ existing_attempt.total_score }}</p>
+                    {% elif existing_attempt.status == 'submitted' %}
+                    <p class="mt-1 font-semibold">Tekshirilmoqda...</p>
+                    {% endif %}
+                  </div>
+                </div>
+              </div>
+            </div>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <div class="bg-white shadow rounded-lg overflow-hidden">
+          <div class="px-6 py-5">
+            <h3 class="text-lg font-medium text-gray-900">Test haqida</h3>
+
+            <div class="mt-4 space-y-3">
+              {% if exam.section_type == 'reading' %}
+              <div class="flex items-center">
+                <i class="fas fa-book text-primary-600"></i>
+                <span class="ml-3 text-sm text-gray-600">Reading bo'limi</span>
+              </div>
+              <p class="text-sm text-gray-500">Matnlarni o'qib, savollarga javob bering.</p>
+              {% elif exam.section_type == 'listening' %}
+              <div class="flex items-center">
+                <i class="fas fa-headphones text-primary-600"></i>
+                <span class="ml-3 text-sm text-gray-600">Listening bo'limi</span>
+              </div>
+              <p class="text-sm text-gray-500">Audio yozuvlarni tinglab, savollarga javob bering.</p>
+              {% elif exam.section_type == 'writing' %}
+              <div class="flex items-center">
+                <i class="fas fa-pen text-primary-600"></i>
+                <span class="ml-3 text-sm text-gray-600">Writing bo'limi</span>
+              </div>
+              <p class="text-sm text-gray-500">Berilgan mavzu bo'yicha insho yozing.</p>
+              {% elif exam.section_type == 'speaking' %}
+              <div class="flex items-center">
+                <i class="fas fa-microphone text-primary-600"></i>
+                <span class="ml-3 text-sm text-gray-600">Speaking bo'limi</span>
+              </div>
+              <p class="text-sm text-gray-500">Savollarga og'zaki javob bering.</p>
+              {% endif %}
+            </div>
+
+            {% if not existing_attempt and user.profile.role == 'student' %}
+            <div class="mt-6">
+              <a href="{% url 'take_exam' exam.id %}" class="w-full flex justify-center py-3 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-primary-600 hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500">
+                <i class="fas fa-play mr-2"></i> Testni boshlash
+              </a>
+            </div>
+            {% elif existing_attempt %}
+            <div class="mt-6">
+              <button class="w-full flex justify-center py-3 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-gray-400 cursor-not-allowed" disabled>
+                Test topshirilgan
+              </button>
+            </div>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
